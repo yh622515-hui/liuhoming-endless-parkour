@@ -3,9 +3,12 @@ import { GameRules } from '../game/GameRules';
 import { VirtualJoystick } from '../input/VirtualJoystick';
 import { Hud } from '../ui/Hud';
 
-const PLAYER_SPEED = 270;
+const BASE_PLAYER_SPEED = 270;
+const MAX_SPEED_BONUS = 190;
+const SPEED_BONUS_PER_100_METERS = 18;
 const JUMP_SPEED = 690;
 const AIR_JUMP_SPEED = 610;
+const FAST_DROP_SPEED = 980;
 const MAX_JUMPS = 3;
 const GROUND_HEIGHT = 96;
 const ENDLESS_WORLD_WIDTH = 2_000_000;
@@ -79,14 +82,20 @@ export class GameScene extends Phaser.Scene {
     const wantsDuck = Boolean(this.cursors?.down.isDown || this.keyDown?.isDown || joystick.y > 0.5 || this.touchDuckActive);
     const speedAdjust = joystick.active ? joystick.x * 70 : 0;
     const duckPenalty = wantsDuck && onGround ? -80 : 0;
+    const runSpeed = this.getCurrentRunSpeed();
 
-    this.player.setVelocityX(PLAYER_SPEED + speedAdjust + duckPenalty);
+    this.player.setVelocityX(runSpeed + speedAdjust + duckPenalty);
     this.updatePlayerPose(wantsDuck && onGround, time);
 
     if (wantsJump && this.jumpsUsed < MAX_JUMPS && time - this.lastJumpRequestAt > 140) {
       this.player.setVelocityY(onGround ? -JUMP_SPEED : -AIR_JUMP_SPEED);
       this.jumpsUsed = onGround ? 1 : this.jumpsUsed + 1;
       this.lastJumpRequestAt = time;
+    }
+
+    if (wantsDuck && !onGround) {
+      const playerBody = this.player.body as Phaser.Physics.Arcade.Body;
+      this.player.setVelocityY(Math.max(playerBody.velocity.y, FAST_DROP_SPEED));
     }
     this.jumpPressedLastFrame = jumpPressed;
     this.touchJumpRequested = false;
@@ -267,6 +276,12 @@ export class GameScene extends Phaser.Scene {
       monster.setVelocityX(direction * 70);
       monster.setFlipX(direction > 0);
     });
+  }
+
+  private getCurrentRunSpeed(): number {
+    const distanceMeters = Math.max(0, this.player.x / 10);
+    const speedBonus = Math.min(MAX_SPEED_BONUS, (distanceMeters / 100) * SPEED_BONUS_PER_100_METERS);
+    return BASE_PLAYER_SPEED + speedBonus;
   }
 
   private recycleHazards(): void {
