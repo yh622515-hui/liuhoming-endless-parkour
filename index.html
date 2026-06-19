@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>刘昊铭的无尽跑酷</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-container"></div>
+      <div id="hud" class="hud" data-state="menu">
+        <div class="hud__top">
+          <div class="meter" aria-label="生命值">
+            <span class="meter__label">HP</span>
+            <div class="hearts" id="health-hearts"></div>
+          </div>
+          <div class="stat">
+            <span>TIME</span>
+            <strong id="time-value">0:00</strong>
+          </div>
+          <div class="stat">
+            <span>DIST</span>
+            <strong id="score-value">0</strong>
+          </div>
+          <div class="stat">
+            <span>COIN</span>
+            <strong id="coin-value">0</strong>
+          </div>
+          <div class="stat">
+            <span>GEM</span>
+            <strong id="diamond-value">0</strong>
+          </div>
+          <button class="icon-button" id="pause-button" title="暂停" aria-label="暂停">II</button>
+        </div>
+
+        <div class="panel" id="menu-panel">
+          <h1>刘昊铭的无尽跑酷</h1>
+          <p>躲开障碍，避开巡逻怪物，尽可能跑得更远。</p>
+          <div class="leaderboard" id="menu-leaderboard" aria-label="排行榜"></div>
+          <button id="start-button">开始游戏</button>
+        </div>
+
+        <div class="panel panel--hidden" id="result-panel">
+          <h2 id="result-title">游戏结束</h2>
+          <p id="result-message">你活下来了。</p>
+          <div class="leaderboard" id="result-leaderboard" aria-label="排行榜"></div>
+          <button id="restart-button">再来一局</button>
+        </div>
+
+        <button class="death-panel panel--hidden" id="death-panel" type="button">
+          <span>生命不足</span>
+          <strong>点击结束游戏</strong>
+        </button>
+
+        <div class="joystick" id="joystick" aria-label="虚拟摇杆">
+          <div class="joystick__base">
+            <div class="joystick__knob" id="joystick-knob"></div>
+          </div>
+        </div>
+
+        <button class="jump-button" id="jump-button" type="button" aria-label="跳跃">跳</button>
+        <button class="duck-button" id="duck-button" type="button" aria-label="下蹲">蹲</button>
+
+        <div class="rotate-prompt" aria-hidden="true">
+          <strong>请横屏游玩</strong>
+          <span>把手机横过来，画面会更宽更流畅。</span>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
