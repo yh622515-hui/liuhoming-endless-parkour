@@ -15,6 +15,7 @@ export interface HealEvent {
 
 export interface GameRulesConfig {
   maxHealth?: number;
+  initialHealth?: number;
   invulnerableMs?: number;
   deathThreshold?: number;
 }
@@ -37,7 +38,7 @@ export class GameRules {
     this.maxHealth = config.maxHealth ?? 10;
     this.invulnerableMs = config.invulnerableMs ?? 900;
     this.deathThreshold = config.deathThreshold ?? 0;
-    this.health = this.maxHealth;
+    this.health = Math.min(config.initialHealth ?? this.maxHealth, this.maxHealth);
   }
 
   get isInvulnerable(): boolean {

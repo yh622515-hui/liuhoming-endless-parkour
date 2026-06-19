@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { GameRules } from './GameRules';
 
 describe('GameRules', () => {
+  it('can start with one health while keeping a ten health maximum', () => {
+    const rules = new GameRules({ maxHealth: 10, initialHealth: 1 });
+
+    expect(rules.health).toBe(1);
+    expect(rules.maxHealth).toBe(10);
+
+    expect(rules.heal()).toEqual({ amount: 1, health: 2 });
+  });
+
   it('starts with ten health and only loses once health is empty', () => {
     const rules = new GameRules({ invulnerableMs: 0 });
 
