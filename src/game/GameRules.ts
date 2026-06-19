@@ -80,8 +80,11 @@ export class GameRules {
     return { amount, health: this.health };
   }
 
-  addCoin(amount = 1): void {
+  addCoin(amount = 1): number {
     this.coins += amount;
+    const healsEarned = Math.floor(this.coins / 10);
+    this.coins %= 10;
+    return healsEarned;
   }
 
   addDiamonds(amount: number): void {

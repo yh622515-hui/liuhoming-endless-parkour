@@ -3,6 +3,7 @@ import { GameRules } from '../game/GameRules';
 import { VirtualJoystick } from '../input/VirtualJoystick';
 import { Hud } from '../ui/Hud';
 
+const TENSION_MUSIC_URL = new URL('../assets/audio/tension-run.mp3', import.meta.url).toString();
 const BASE_PLAYER_SPEED = 285;
 const MAX_SPEED_BONUS = 320;
 const SPEED_BONUS_PER_100_METERS = 28;
@@ -40,13 +41,14 @@ export class GameScene extends Phaser.Scene {
   private jumpPressedLastFrame = false;
   private touchJumpRequested = false;
   private touchDuckActive = false;
-  private musicContext?: AudioContext;
-  private musicGain?: GainNode;
-  private musicTimer?: number;
-  private musicStep = 0;
+  private tensionMusic?: Phaser.Sound.BaseSound;
 
   constructor() {
     super('GameScene');
+  }
+
+  preload(): void {
+    this.load.audio('tensionRunMusic', TENSION_MUSIC_URL);
   }
 
   create(): void {
@@ -54,14 +56,13 @@ export class GameScene extends Phaser.Scene {
     this.paused = false;
     this.awaitingDeathConfirm = false;
     this.jumpsUsed = 0;
-    this.musicStep = 0;
     this.createTextures();
     this.createWorld();
     this.createPlayer();
     this.createHazards();
     this.createInput();
     this.createHud();
-    void this.startTensionMusic();
+    this.startTensionMusic();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
 
     this.physics.add.collider(this.player, this.ground);
@@ -501,8 +502,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     coin.setActive(false);
-    this.rules.addCoin(1);
-    if (this.rules.coins % 10 === 0) {
+    const healsEarned = this.rules.addCoin(1);
+    for (let i = 0; i < healsEarned; i += 1) {
       this.rules.heal(1);
     }
     this.rules.score += 25;
@@ -572,87 +573,23 @@ export class GameScene extends Phaser.Scene {
   private togglePause = (): void => {
     this.paused = !this.paused;
     this.physics.world.isPaused = this.paused;
-    if (this.musicContext) {
-      if (this.paused) {
-        void this.musicContext.suspend();
-      } else {
-        void this.musicContext.resume();
-      }
+    if (this.paused) {
+      this.tensionMusic?.pause();
+    } else {
+      this.tensionMusic?.resume();
     }
     this.hud?.pauseButton?.classList.toggle('is-paused', this.paused);
   };
 
-  private async startTensionMusic(): Promise<void> {
-    const AudioContextClass =
-      window.AudioContext ?? (window as Window & typeof globalThis & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass || this.musicContext) {
-      return;
-    }
-
-    const context = new AudioContextClass();
-    const gain = context.createGain();
-    gain.gain.value = 0.045;
-    gain.connect(context.destination);
-    this.musicContext = context;
-    this.musicGain = gain;
-
-    try {
-      await context.resume();
-    } catch {
-      // Some browsers only allow audio after the first touch; the timer will retry quietly.
-    }
-
-    this.musicTimer = window.setInterval(() => this.playTensionBeat(), 280);
+  private startTensionMusic(): void {
+    this.tensionMusic = this.sound.add('tensionRunMusic', { loop: true, volume: 0.35 });
+    this.tensionMusic.play();
   }
 
   private stopTensionMusic(): void {
-    if (this.musicTimer !== undefined) {
-      window.clearInterval(this.musicTimer);
-      this.musicTimer = undefined;
-    }
-
-    this.musicGain?.disconnect();
-    void this.musicContext?.close();
-    this.musicContext = undefined;
-    this.musicGain = undefined;
-  }
-
-  private playTensionBeat(): void {
-    const context = this.musicContext;
-    const gain = this.musicGain;
-    if (!context || !gain || context.state !== 'running') {
-      return;
-    }
-
-    const now = context.currentTime;
-    const notes = [110, 147, 165, 196, 220, 196, 165, 147];
-    const frequency = notes[this.musicStep % notes.length] * (this.musicStep % 4 === 3 ? 1.5 : 1);
-    this.musicStep += 1;
-
-    const tone = context.createOscillator();
-    const toneGain = context.createGain();
-    tone.type = this.musicStep % 2 === 0 ? 'square' : 'sawtooth';
-    tone.frequency.setValueAtTime(frequency, now);
-    toneGain.gain.setValueAtTime(0.0001, now);
-    toneGain.gain.exponentialRampToValueAtTime(0.9, now + 0.012);
-    toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-    tone.connect(toneGain);
-    toneGain.connect(gain);
-    tone.start(now);
-    tone.stop(now + 0.18);
-
-    if (this.musicStep % 4 === 0) {
-      const bass = context.createOscillator();
-      const bassGain = context.createGain();
-      bass.type = 'triangle';
-      bass.frequency.setValueAtTime(55, now);
-      bassGain.gain.setValueAtTime(0.7, now);
-      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-      bass.connect(bassGain);
-      bassGain.connect(gain);
-      bass.start(now);
-      bass.stop(now + 0.24);
-    }
+    this.tensionMusic?.stop();
+    this.tensionMusic?.destroy();
+    this.tensionMusic = undefined;
   }
 
   private createTextures(): void {

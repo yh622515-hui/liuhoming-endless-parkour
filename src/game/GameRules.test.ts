@@ -99,14 +99,25 @@ describe('GameRules', () => {
     expect(rules.health).toBe(10);
   });
 
-  it('tracks coins and diamonds', () => {
+  it('tracks coins toward the next heal and resets every ten coins', () => {
     const rules = new GameRules();
 
-    rules.addCoin();
-    rules.addCoin(2);
+    expect(rules.addCoin()).toBe(0);
+    expect(rules.addCoin(8)).toBe(0);
+    expect(rules.coins).toBe(9);
+
+    expect(rules.addCoin()).toBe(1);
+    expect(rules.coins).toBe(0);
+
+    expect(rules.addCoin(21)).toBe(2);
+    expect(rules.coins).toBe(1);
+  });
+
+  it('tracks diamonds', () => {
+    const rules = new GameRules();
+
     rules.addDiamonds(5);
 
-    expect(rules.coins).toBe(3);
     expect(rules.diamonds).toBe(5);
   });
 });
