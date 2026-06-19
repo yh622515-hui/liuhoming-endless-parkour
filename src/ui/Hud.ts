@@ -104,8 +104,13 @@ export class Hud {
 
     element.innerHTML = [
       '<strong>排行榜</strong>',
-      ...entries.map((entry, index) => `<span>${index + 1}. ${entry.score} 米 <small>${entry.date}</small></span>`),
+      ...entries.map((entry, index) => `<span>${this.formatRank(index + 1)} ${entry.score} 米 <small>${entry.date}</small></span>`),
     ].join('');
+  }
+
+  private formatRank(rank: number): string {
+    const labels = ['第一名', '第二名', '第三名', '第四名', '第五名'];
+    return labels[rank - 1] ?? `第${rank}名`;
   }
 
   private setText(element: HTMLElement | null, value: string): void {
